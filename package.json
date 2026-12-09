@@ -1,0 +1,1 @@
+{"name":"a-toda-talanquera","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview","test":"node --test tests/*.test.js"},"dependencies":{"phaser":"3.90.0"},"devDependencies":{"playwright-core":"^1.65.1","vite":"^7.3.8"}}
