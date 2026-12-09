@@ -1,13 +1,13 @@
 // Tramos compuestos a mano. Las posiciones dejan sitio para leer la siguiente acción.
 const scenes = [
-  [[1770,'bale'],[2740,'grid'],[5170,'bale','ribbon'],[7520,'grid','bale'],[8970,'bale','ribbon']],
-  [[2105,'ruts'],[2730,'rollers'],[3940,'ruts','ribbon'],[5550,'rollers','ruts'],[8850,'ruts','grid']],
-  [[1067,'basket'],[2640,'rollers'],[4590,'basket','ribbon'],[5650,'rollers','basket'],[8280,'basket','ribbon']],
-  [[1345,'net'],[2860,'net','ribbon'],[4690,'grid'],[7500,'net','grid'],[8700,'net','ribbon']],
-  [[1170,'sail'],[2620,'ruts'],[5400,'sail','ribbon'],[7720,'ruts','sail'],[8700,'sail','grid']],
-  [[1067,'beacon'],[2680,'hammock'],[4300,'beacon','ribbon'],[5740,'hammock','ribbon'],[8060,'beacon','basket']],
-  [[1067,'spring','ribbon'],[2740,'bale'],[4340,'spring','ribbon'],[5700,'grid','spring'],[8000,'spring','ribbon']],
-  [[1067,'grid','ribbon'],[2450,'sail','ruts'],[4380,'spring','ribbon'],[5800,'net','basket'],[7850,'bale','grid']]
+  [[1770,'bale'],[2740,'grid'],[5170,'bale'],[7520,'grid','bale'],[8970,'bale']],
+  [[9270,'ruts']],
+  [[1067,'basket'],[2290,'rollers'],[4590,'basket','ribbon'],[6770,'rollers'],[8580,'basket','ribbon']],
+  [[1345,'net'],[2860,'net'],[7500,'net'],[8700,'net']],
+  [[1170,'sail'],[5400,'sail'],[7982,'sail'],[8700,'sail']],
+  [[1067,'beacon'],[2680,'hammock'],[4300,'beacon'],[5740,'hammock'],[8060,'beacon']],
+  [[1067,'spring'],[4340,'spring'],[5962,'spring'],[8000,'spring']],
+  []
 ];
 export const signals={
  rollers:['→','Corre sobre los rodillos para salir disparada'],hammock:['↑','Cae sobre el chinchorro para rebotar'],

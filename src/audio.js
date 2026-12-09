@@ -198,6 +198,9 @@ export class Sound {
     if (!this.ctx || this.ctx.state !== 'running' || this.mute) return;
     const t = this.ctx.currentTime;
     switch (name) {
+      case 'rustle': this.brush(t,.14,.085,1250);break;
+      case 'whistle': this.note(938,t,.16,.1,'sine',1240);this.note(1040,t+.18,.12,.1,'sine',754);break;
+      case 'thunder': this.brush(t,.23,.17,430);this.note(76,t,.25,.11,'triangle',40);break;
       case 'bounce': this.note(200,t,.18,.15,'triangle',490);this.brush(t,.09,.06,720);break;
       case 'wing': this.note(490,t,.22,.12,'sine',350);this.note(370,t+.24,.16,.1,'sine',315);break;
       case 'chime': this.note(660,t,.14,.12,this.harp);this.note(880,t+.09,.22,.12,this.harp);break;

@@ -129,7 +129,8 @@ const settlements=[
   [[75,.96],[320,.76],[630,.91],[910,.64],[1250,.75]],
   [[450,.58],[3150,.47]],[[360,.72],[2300,.54],[3460,.76]]
 ];
-export function drawArchitecture(c,{id=0,cam=0,time=0,reduced=false}={}){
+export function drawArchitecture(c,{id=0,cam=0,time=0,reduced=false,ground,wet=[]}={}){
+  if(id===3||!ground)return;
   const market=id===2, night=id===5, distance=cam*.40;
   c.save();
   c.globalAlpha=market?.89:night?.63:.58;
@@ -137,7 +138,13 @@ export function drawArchitecture(c,{id=0,cam=0,time=0,reduced=false}={}){
   for(const [i,[pos,scale]] of landmarks.entries()){
     const x=pos-distance;
     if(x < -250 || x>970)continue;
-    const bottom=market?365+Math.sin(i)*9:345+Math.sin(i)*12;
+    const width=(market?171:161)*scale;
+    const world=cam+x;
+    if(wet.some(area=>world<area.end+14&&world+width>area.x-14))continue;
+    const footing=[ground(world),ground(world+width/2),ground(world+width)];
+    if(Math.max(...footing)-Math.min(...footing)>17)continue;
+    const bottom=Math.min(...footing)-2;
+    poly(c,market?'#967255':'#8c7759',[x,bottom,x+width,bottom,x+width,footing[2]+5,x+width/2,footing[1]+6,x,footing[0]+5]);
     facade(c,x,bottom,scale,i%4,market,night);
     if(market && (i===5||i===9)){
       c.save();c.translate(x+94,bottom-30);c.rotate(reduced?0:Math.sin(time*1.5+i)*.025);
@@ -234,6 +241,111 @@ function wagon(c,w,h) {
     poly(c,px%2?'#d7ae75':'#bd6f50',[px,8,Math.min(w,px+22),8,Math.min(w,px+18),12,px+4,12]);
 }
 
+function ferry(c,w,sailing,time){
+  if(sailing)for(let i=0;i<4;i++){
+    const sway=Math.sin(time*7+i)*3;
+    line(c,'#d1ede1a8',1.8,-13-i*7,14+i*3,-4+sway,12+i*3,18,15+i*3);
+  }
+  poly(c,'#503b36',[-5,-1,w+10,-4,w-10,18,15,18,5,11]);
+  poly(c,'#9e6946',[2,3,w+3,0,w-13,14,15,14]);
+  line(c,'#efc380',3,0,0,w-4,0,w+8,-4);
+  for(const x of [25,w-50]){
+    rect(c,'#785139',x,-7,5,7);board(c,x-5,-9,19,4);
+  }
+  const tilt=sailing?Math.sin(time*7)*.16:0;
+  c.save();c.translate(w-30,1);c.rotate(tilt);
+  line(c,'#715339',3,0,-34,0,11);
+  poly(c,'#c19462',[-3,9,3,9,5,27,-5,27]);c.restore();
+}
+
+function rockLedge(c,w,h){
+  for(let x=0;x<w;x+=48){
+    const right=Math.min(w,x+48),depth=17+hash(x)*h*.56;
+    poly(c,'#77736e',[x,0,right,0,right-8,depth*.68,right-23,depth,x+5,depth*.44]);
+    line(c,'#b4a491',2,x,0,right,0);
+    line(c,'#595653',1.7,x+8,8,right-9,depth*.52);
+  }
+}
+
+function sandLevee(c,w,h){
+  poly(c,'#a78253',[0,0,w,0,w,h,0,h]);
+  poly(c,'#c8a267',[0,0,w,0,w,16,0,19]);
+  line(c,'#e8c689',2,0,0,w,0);
+  for(let x=8;x<w;x+=22){
+    const y=9+hash(x)*h*.7;
+    line(c,'#8e704e',1.2,x,y,Math.min(w,x+6+hash(x+2)*15),y-2);
+  }
+}
+
+export function drawRoutePiece(c,o,x,y,groundY,age){
+  const {w,type}=o;
+  c.save();c.translate(x,y);
+  if(type==='marketLanding'){
+    for(const postX of [12,w-16]){
+      post(c,postX,10,groundY-y-10);
+      brace(c,postX+3,32,postX<w/2?21:-21,-20);
+    }
+    board(c,-3,0,w+6,10);
+    for(let i=12;i<w-12;i+=24)board(c,i,11,20,4);
+    line(c,'#e8bc75',2,0,0,w,0);
+  }else if(type==='stormBank'){
+    const base=groundY-y;
+    for(const center of [30,w*.5,w-32]){
+      poly(c,'#766854',[center-9,12,center+10,12,center+24,base+2,center-20,base+2]);
+      line(c,'#ae9674',2,center-7,18,center-12,base-2);
+    }
+    poly(c,'#8c765b',[0,0,w,0,w+8,16,w-5,26,8,25,-8,15]);
+    line(c,'#dbc290',3,0,0,w,0);
+    for(let k=12;k<w-8;k+=24)line(c,'#a38e64',2,k,4,k-3,14);
+  }else if(type==='treeStand'||type==='rootStep'){
+    const tree=type==='treeStand',bottom=groundY-y;
+    poly(c,'#79563d',[w*.21,8,w*.37,4,w*.62,bottom,w*.39,bottom+3]);
+    line(c,'#a67a51',3,w*.33,11,w*.51,bottom-3);
+    poly(c,tree?'#9e7350':'#856247',[0,1,w,0,w-11,18,w*.48,21,9,15]);
+    line(c,tree?'#d3b37b':'#b89669',3,2,0,w-3,0);
+    if(tree)for(let j=0;j<7;j++)oval(c,j%2?'#808448':'#617540',16+j*(w-32)/6,-11-j%3*4,15,7,-.12);
+  }else{
+    for(let offset=0;offset<w;offset+=26){
+      const fall=Math.max(0,age-.33-offset*.0008);
+      if(fall>.75)continue;
+      const dy=fall*fall*130;
+      poly(c,'#756967',[offset,dy,Math.min(w,offset+25),dy,offset+19,dy+16,offset+4,dy+22]);
+      line(c,'#c0aa90',2,offset+1,dy,Math.min(w,offset+24),dy);
+    }
+  }
+  c.restore();
+}
+
+export function drawMarketBus(c,x,y,{w,h,moving,time}){
+  const bottom=h-12;
+  c.save();c.translate(x,y);
+  oval(c,w*.49,h+1,w*.55,5,'#44312c6a');
+  poly(c,'#4b3530',[-3,7,7,0,w-21,0,w-6,13,w+7,22,w+7,bottom,w-3,h-5,4,h-5,-3,bottom]);
+  poly(c,'#cc6b39',[1,10,10,5,w-24,5,w-11,16,w+2,24,w+2,bottom-2,1,bottom-2]);
+  poly(c,'#e6ae5b',[1,35,w-6,35,w+2,37,w+2,44,1,44]);
+  line(c,'#f3d698',3,9,2,w-24,2);
+  for(let px=9;px<w-43;px+=26){
+    rect(c,'#69432f',px,11,23,23);rect(c,'#40646b',px+2,13,19,19);
+    line(c,'#9daf9e',1.2,px+4,28,px+13,15);
+    line(c,'#dac096',1,px+11,12,px+11,32);
+  }
+  poly(c,'#98b6ad',[w-36,12,w-23,12,w-14,19,w-9,28,w-36,28]);
+  line(c,'#914935',2,w-39,11,w-39,bottom);
+  rect(c,'#ddbc75',w-5,39,9,5);oval(c,'#fff0b2',w+1,41,2.5,1.3);
+  line(c,'#634b41',4,-4,bottom,w+9,bottom);
+  for(const ax of [29,w-27]){
+    oval(c,'#2e3032',ax,h-12,12,12);
+    oval(c,'#958d78',ax,h-12,6,6);
+    const angle=moving?time*10:0;
+    line(c,'#d6c4a2',1.5,ax-4*Math.cos(angle),h-12-4*Math.sin(angle),ax+4*Math.cos(angle),h-12+4*Math.sin(angle));
+  }
+  if(moving)for(let i=0;i<4;i++){
+    const f=(time*1.7+i/4)%1;
+    oval(c,'rgba(211,169,112,'+(.45*(1-f))+')',-4-33*f,h-2-6*f,3+f*5,1.8+f*2);
+  }
+  c.restore();
+}
+
 export function drawHighPlatform(c,o,x,y,time=0) {
   c.save();c.translate(x,y);c.lineJoin='round';c.lineCap='round';
   const w=o.w,h=o.h;
@@ -242,6 +354,17 @@ export function drawHighPlatform(c,o,x,y,time=0) {
     case 'balcony': balcony(c,w,h);break;
     case 'rooftop': roofDeck(c,w,h);break;
     case 'wagonTop': wagon(c,w,h);break;
+    case 'ferry': ferry(c,w,o.sailing,time);break;
+    case 'rockShelf': rockLedge(c,w,h);break;
+    case 'levee': sandLevee(c,w,h);break;
+    case 'moonBridge':
+      for(let x=0;x<w;x+=22)board(c,x,0,Math.min(w-x,20),5);
+      for(let x=8;x<w;x+=86){post(c,x,4,h);line(c,'#6e7376',1.4,x,-8,Math.min(w,x+86),-8);}
+      break;
+    case 'corralWalk':
+      sandLevee(c,w,h);line(c,'#876247',2,0,-8,w,-8);
+      for(let x=4;x<w;x+=68)post(c,x,-15,12);
+      break;
   }
   c.restore();
 }

@@ -17,7 +17,7 @@ test('Los cambios de perseguidor alteran la carrera con señales propias',()=>{
  assert.ok(speedAfter(6,{descent:15})>speedAfter(6,{}));
 });
 test('Un empujón encadena maniobras y un choque conserva la mejor racha',()=>{
- const r=createRun(1,'Llanero',220,2690);
+ const r=createRun(2,'Llanero',220,2690);
  r.course.objects=[{type:'rollers',x:2700,w:76},{type:'rollers',x:2910,w:76},{type:'log',x:3120,w:45,h:28}];
  while(r.p.x<3150&&r.status==='playing')step(r,{run:true});
  assert.equal(r.stats.bestChain,2);assert.equal(r.stats.chain,0);assert.equal(r.stats.hits,1);

@@ -33,15 +33,12 @@ test('Cada encuentro tiene una respuesta limpia y aparece en la campaña',()=>{
  assert.equal(seen.size,Object.keys(signals).length);
 });
 
-test('Un toque de salto en el balancín de la barranca alcanza la cinta siguiente',()=>{
+test('Un toque de salto en el balancín aumenta la velocidad vertical',()=>{
  const r=createRun(6,'Llanero',195,887);
  const spring=r.course.objects.find(o=>o.type==='spring');
- const ribbon=r.course.objects.find(o=>o.type==='ribbon'&&o.x>spring.x);
- let jumped=false;
- while(r.status==='playing'&&r.p.x<ribbon.x+42){
-   const tap=!jumped&&r.p.x>spring.x+48;
-   step(r,{run:true,press:tap,jump:tap});
-   jumped||=tap;
- }
- assert.equal(r.status,'playing');assert.ok(r.used.has(ribbon.x));assert.equal(r.stats.tricks,2);
+ while(r.status==='playing'&&r.p.x<spring.x+48)step(r,{run:true});
+ const before=r.stats.tricks;
+ step(r,{run:true,press:true,jump:true});
+ assert.equal(r.status,'playing');assert.equal(r.stats.tricks,before+1);
+ assert.ok(r.p.vy < -600);
 });

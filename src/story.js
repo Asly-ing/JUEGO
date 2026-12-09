@@ -1,7 +1,7 @@
 // La llave del portón viaja con Alma. Lucero toma la manga paralela entre relevos.
 export const chapters=[
  ['Lucero','Suena la campana','Abuela: «¡La creciente! Lleva la llave al potrero alto».','Alma: «¡Lucero! ¡Dije que me siguieras despacio!»'],
- ['Los pastores','Dos ayudantes de más','Lucero toma la manga. Los perros oyen tintinear la llave.','Alma: «¡Que no es la hora de comer!» Se embalan cuando ella acelera.'],
+ ['Los pastores','El atajo de las copas','Lucero toma la manga baja. Alma esquiva a los perros por las copas.','Salta hacia la liana. Alma se agarra al alcanzarla y se suelta al llegar al otro lado.'],
  ['Colorado','El rey del mercado','El pregonero ata una cinta de feria a la llave. Colorado la reconoce.','Pregonero: «¡Era SU premio!» Un tropiezo basta para que embista.'],
  ['El caimán','Un peaje con dientes','Alma salta al muelle. Al primer chapuzón asoman dos ojos.','Lanchero: «En tierra le ganas. ¡En el agua manda él!»'],
  ['La chigüira','La sombrilla prestada','La lluvia arrecia. Bajo la lona de Alma dormía una chigüira.','Alma: «¡Compartimos al llegar!» La chigüira corre con cada ráfaga.'],

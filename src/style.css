@@ -4,3 +4,32 @@
 .route-map{width:100%;max-height:96px;display:block;background:#2a3e31;border:1px solid #4c614c;border-radius:8px;margin-bottom:12px}@media(max-height:480px){.route-map{max-height:42px;margin-bottom:6px}}
 #targetTime{display:block;color:#eac574;margin-top:5px;font-size:12px}#players{max-width:14ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.times{padding-left:25px}.times li{padding:4px}.times b{float:right;margin-left:24px}.row input[type=text],#playerName{max-width:48%;padding:6px;border-radius:5px}#dialog h3{font:600 18px Georgia,serif}
 .cinematic #hud,.cinematic #touch,.cinematic #cue,.cinematic #status{visibility:hidden}.cinematic #overlay{background:linear-gradient(0deg,#122118d9,transparent 52%);backdrop-filter:none;align-items:end}.cinematic #dialog{min-width:0;width:min(740px,96%);padding:12px 20px;background:#1c3026f0;position:relative}.cinematic #dialog h2{font-size:clamp(19px,3vw,29px);margin:4px 0}.cinematic #dialog p{margin:4px 88px 3px 0;min-height:2.8em}.cinematic .actions{position:absolute;bottom:12px;right:12px}.cinematic .panel-kicker{font-size:10px}
+@media (orientation:portrait) and (max-width:760px){
+ #shell{height:100dvh;min-height:0;grid-template-rows:auto minmax(0,1fr) auto}
+ header{padding:6px 10px;gap:6px;flex-wrap:wrap}.brand{gap:5px}.brand b{font-size:17px}.brand span{display:none}nav{gap:3px}nav button{padding:4px 6px;min-width:32px}
+ #field{container-type:size}#hud{top:10px;left:8px;right:8px}.chapter,.race{max-width:50%;min-width:0}.race{width:44%}
+ #welcome{top:16%;padding:12px 18px}#welcome h1{font-size:clamp(32px,9vw,50px)}
+ #status{display:flex;bottom:calc(18% + 60px);left:8px}#cue{bottom:18%;max-width:96%;width:max-content;white-space:normal;text-align:center}
+ #touch{bottom:max(12px,env(safe-area-inset-bottom));left:6px;right:6px}
+ #touch div{gap:4px}#touch button{min-width:46px;height:50px}
+ #overlay{padding:8px}#dialog{max-width:100%;min-width:0;width:100%}.cinematic #dialog{margin-bottom:8%}
+ footer{display:none}
+}
+@media(max-height:420px) and (orientation:landscape){
+ #hud{top:4px}#cue{bottom:5px;max-width:38%;white-space:normal;text-align:center}
+ #touch{bottom:max(4px,env(safe-area-inset-bottom))}#touch button{height:45px;min-width:48px}
+}
+#levelPause{display:none}
+#shell.in-level{height:100dvh;max-width:none;min-height:0;grid-template-rows:minmax(0,1fr)}
+.in-level>header,.in-level>footer{display:none}
+.in-level #hud{top:max(12px,env(safe-area-inset-top));right:max(62px,calc(env(safe-area-inset-right) + 54px))}
+.in-level #status{display:flex;flex-wrap:wrap;max-width:88%}
+.in-level #overlay{background:#12201855;backdrop-filter:none}
+.in-level .cinematic #overlay{background:linear-gradient(0deg,#122118d9,transparent 52%)}
+.in-level #levelPause{display:block;position:absolute;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:40px;height:40px;border-radius:9px;border:1px solid #f2deb04a;background:#26352a97;font-size:18px}
+.in-level .cinematic #levelPause{visibility:hidden}
+.in-level #cue{display:none}
+@media(pointer:coarse),(max-height:480px){
+ .in-level #hud{left:8px;top:8px;right:60px}
+ .in-level #status{bottom:calc(62px + env(safe-area-inset-bottom));left:8px}
+}

@@ -154,7 +154,7 @@ function lamplight(c,x,y,lit=true) {
 function gate(c,w,final,used) {
   const h=final?65:47;
   timber(c,0,-h-5,1,8);
-  const reach=used?w*.98:Math.max(12,w*.42);
+  const reach=used?Math.max(10,w-7):Math.max(12,w*.52);
   c.save(); c.translate(5,0);
   line(c,[2,-6,reach-1,-h+9],'#6a4937',5.6);
   line(c,[2,-7,reach-1,-h+8],'#bd8b59',2.5);
@@ -164,8 +164,9 @@ function gate(c,w,final,used) {
   lash(c,-4,-h+7,7);lash(c,-4,-11,7);
   oval(c,reach-3,-h*.52,2,2,'#e0bd72');
   c.restore();
+  timber(c,w,-h-6,1,final?9:7);
+  poly(c,[w-6,-h*.52-3,w+1,-h*.52-3,w+2,-h*.52+1,w-6,-h*.52+2],'#e2af32','#7e5d31',.7);
   if(final) {
-    timber(c,w-3,-h-6,1,9);
     poly(c,[w-2,-h-5,w+4,-h-4,w+5,-h+6,w+1,-h+3,w-2,-h+6],'#e2af32','#7e5d31',.7);
   }
 }

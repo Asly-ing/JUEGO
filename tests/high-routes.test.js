@@ -13,7 +13,7 @@ for(const difficulty of ['Paseo','Llanero','Cimarrón'])test(difficulty+' · cad
        const leap=p.on&&((!bounced&&d>46&&d<63)||
          (!jumped&&s?.baseX===entry.x&&s.x===entry.x+156&&p.x>s.x+s.w-40));
        if(leap&&s?.baseX===entry.x)jumped=true;
-       step(r,{press:leap,jump:true});
+       step(r,{press:leap,jump:true,gate:true});
        if(r.events.includes('bounce'))bounced=true;
        if(p.support?.baseX===entry.x){
          landed.add(p.support.x-entry.x);
@@ -28,7 +28,7 @@ for(const difficulty of ['Paseo','Llanero','Cimarrón'])test(difficulty+' · cad
 test('Alma puede pasar bajo el toldo y el balcón de la plaza',()=>{
  const r=createRun(2,'Paseo',400,1360);
  while(r.p.x<1870&&r.status==='playing'){
-   step(r,{run:true});
+   step(r,{run:true,gate:true});
    assert.ok(!highTypes.has(r.p.support?.type)&&!r.events.includes('bounce'));
  }
  assert.equal(r.status,'playing');

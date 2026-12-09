@@ -213,6 +213,9 @@ function hand(c,side,skin,cloth,action,time) {
     handX=side*2.4;handY=-27;
   } else if(action==='shade'&&side===1) {
     elbowX=10;elbowY=-29;handX=3.7;handY=-33;
+  } else if(action==='herd'&&side===1) {
+    elbowX=9;elbowY=-24;handX=13;handY=-28+Math.sin(time*2);
+    stroke(c,[handX,handY-3,handX+2,-1],'#806447',1.3);
   }
   stroke(c,[shoulder,-23,elbowX,elbowY,handX,handY],'#675145',3.6);
   stroke(c,[shoulder,-23,elbowX,elbowY,handX,handY],skin,2.7);
@@ -223,7 +226,7 @@ function spectator(c,seed,action,time,night) {
   const shirt=cloths[seed%cloths.length], skin=skins[seed%skins.length], style=seed%5;
   const facing=seed%3===0?-1:1;
   c.scale(facing,1);
-  const lean=action==='gasp'?-.12:action==='cheer'?.04:0;
+  const lean=(action==='gasp'?-.12:action==='cheer'?.04:0)+.016*Math.sin(time*1.7);
   const headwear=style===0||style===3;
   const trousers=seed%2===1?'#53616b':'#66564d';
   if(style===2) {
@@ -235,6 +238,7 @@ function spectator(c,seed,action,time,night) {
   oval(c,-2.8,0,2.8,1,'#55483c');oval(c,4,0,2.8,1,'#55483c');
   local(c,0,-13,lean,()=>{
     c.translate(0,13);
+    c.translate(0,Math.sin(time*1.7)*.38);
     paint(c,'M-5 -14 L-6 -22 Q-5 -26 -2 -26 L3 -26 Q6 -26 6 -21 L5 -14Z',shirt,'#6b594e',.9);
     if(style===1||style===3) paint(c,'M-4 -25 L2 -25 4 -24 1 -20Z','#e3bd86',null);
     if(style===2)paint(c,'M-6 -26 Q-8 -34 -3 -36 Q3 -38 5 -33 L3 -27 -2 -24 -5 -18 -8 -20Z','#58433b');
@@ -255,30 +259,53 @@ function spectator(c,seed,action,time,night) {
     }
   });
 }
+export function drawMarketGroup(c,width,time,approach){
+  for(let i=0;i<3;i++){
+    c.save();c.translate(14+i*(width-28)/2,3+(i%2)*5);
+    oval(c,0,1,12,3,'#50332176');c.scale(1.55,1.55);
+    spectator(c,33+i,approach>.5?'gasp':'rest',time+i*.6,false);
+    if(i%2===0){
+      oval(c,7,-14,5,3,'#b8834d');
+      for(let j=0;j<4;j++)oval(c,3+j*2.5,-16,1.7,1.6,j%2?'#f0b447':'#7b9d52');
+    }
+    c.restore();
+  }
+}
 // Seeded world positions keep each gathering in place when restarting a checkpoint.
-export function drawCrowd(c,{id=0,cam=0,time=0,playerX=0,stumble=false,reduced=false,ground}) {
+export function drawCrowd(c,{id=0,cam=0,time=0,playerX=0,stumble=false,reduced=false,ground,gates=[],water=[]}) {
   const spacing=crowdSpacing[id]||540;
   const first=Math.max(0,Math.floor((cam-200)/spacing)),last=Math.ceil((cam+1040)/spacing);
   c.save(); c.lineJoin='round';c.lineCap='round';
   for(let group=first;group<=last;group++) {
     const seed=group*37+id*117;
-    const base=110+group*spacing+noise(seed)*spacing*.31;
-    const count=id===2?3+Math.floor(noise(seed+3)*3):1+Math.floor(noise(seed+3)*3);
+    const scattered=110+group*spacing+noise(seed)*spacing*.31;
+    const fence=gates.find(g=>Math.abs(g.x-scattered)<spacing*.44);
+    const base=fence?fence.x-53:scattered;
+    const count=id===2?(group%2===0?1:0):1+Math.floor(noise(seed+3)*3);
     for(let j=0;j<count;j++) {
       const n=seed+j*53;
       const world=base+j*(19+noise(seed+2)*8);
-      const sx=world-cam;
-      if(sx< -16||sx>976)continue;
+      const mounted=[0,1,6,7].includes(id)&&j===0&&group%4===2;
+      const walk=mounted&&!reduced?Math.sin(time*.26+n)*13:0;
+      const footX=world+walk,sx=footX-cam;
+      if(sx< -28||sx>988||water.some(h=>footX>h.x-24&&footX<h.end+24))continue;
       const distance=world-playerX;
       const watching=distance>-110 && distance<215;
-      let action=n%4===0?'shade':'rest';
-      if(watching)action=stumble?'gasp':n%3===0?'cheer':'clap';
+      let action=fence?.herd&&j===0?'herd':n%4===0?'shade':'rest';
+      if(watching&&(action!=='herd'||stumble))action=stumble?'gasp':n%3===0?'cheer':'clap';
       const frame=reduced?1:time+n*.37;
-      const hopping=action==='cheer'&&!reduced?Math.max(0,Math.sin(frame*4))*2.4:0;
-      const scale=.83+noise(n+1)*.32;
-      const sy=ground(world)-15-noise(n+8)*8;
-      c.save();c.translate(sx,sy-hopping);c.scale(scale,scale);
-      spectator(c,n,action,frame,id===5);c.restore();
+      const depth=noise(n+8);
+      const scale=1.74-depth*.35;
+      // El borde de tierra se dibuja en ground(). Ubicamos al público dentro
+      // de esa misma superficie, con la sombra en el punto de apoyo.
+      const sy=ground(footX)+6+depth*9;
+      c.save();c.translate(sx,sy);c.globalAlpha=.97-depth*.13;
+      oval(c,mounted?-1:.5,1,(mounted?22:9)*scale,2.7*scale,'#35291a86');
+      c.scale(scale,scale);
+      if(mounted){
+        c.scale(.68,.68);rider(c,reduced?0:time*.24+n);
+      } else spectator(c,n,action,frame,id===5);
+      c.restore();
     }
   }
   c.restore();

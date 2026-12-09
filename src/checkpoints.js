@@ -5,6 +5,11 @@ export const markers=[0,3050,6200,8320];
 export function restore(run,x=0,gap=initialGap[run.difficulty]){
   run.p=newPlayer(ground(run.id,x));run.p.x=x;run.b=newBull(x-gap);run.check=x;
   run.lastAwning=null;
+  run.lastGate=null;
+  run.ferry=null;run.dockedFerries=new Map();
+  run.crumbleStarts=new Map();
+  run.swing=null;run.vineDrops=new Map();
+  run.busDepartures=new Map();
   run.camera={x:x-235,y:0};run.status='playing';run.intro=x===0?.8:0;run.finalClosed=false;run.outside=false;run.feedback=null;for(const o of run.course.objects)if(o.type==="sink")o.sag=0;
 }
 export function saveCheckpoint(run){

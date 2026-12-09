@@ -33,4 +33,10 @@ Las etapas cortas duran alrededor de 40 segundos. En Jugadores y récords puedes
 Cada etapa abre con dos viñetas que duran 6,4 segundos en total. Saltar, Espacio o Enter inician la carrera de inmediato. Las viñetas quedan fuera del cronómetro. Repetir etapa y los puntos de práctica entran directamente al recorrido.
 
 Los diálogos y el reparto se editan en `src/story.js`; `src/cinematic.js` dibuja las viñetas. `src/pursuer.js` calcula las reacciones del perseguidor y `src/chaseArt.js` dibuja personajes y espectadores. En la sabana y la plaza, correr sobre rodillos da un empujón. En el camino nocturno, caer sobre un chinchorro hace rebotar a Alma. La mejor racha cuenta maniobras limpias consecutivas y un tropiezo rompe la cadena.
-Las rutas altas se diseñan en `src/highRoutes.js`. Salta al toldo rojo para rebotar automáticamente, corre por la plataforma superior y vuelve a saltar hacia el tejado. `src/alma.js` contiene las poses vectoriales y `src/architecture.js` las fachadas y superficies transitables.
+Los toldos y tejados de la plaza se diseñan en `src/highRoutes.js`. Salta al toldo rojo para rebotar automáticamente, corre por la plataforma superior y vuelve a saltar hacia el tejado. `src/alma.js` contiene las poses vectoriales y `src/architecture.js` las fachadas y superficies transitables.
+
+Las talanqueras requieren pulsar **E** (o **Cerrar** en el móvil) cuando aparece **[E]**, incluso en las rutas altas. Si Alma deja una abierta, vuelve al último punto de control con Reintentar. El portón final conserva su señal después de que entra Lucero.
+
+Los grupos de obstáculos y los intervalos de reacción y descanso se editan en `src/patterns.js`. Cada etapa combina sus patrones en un orden reproducible para comparar récords. Las señales, dibujos y colisiones de los obstáculos regionales se editan en `src/regional.js`; el alcance de interacción y el margen de cruce, en `src/gates.js`.
+
+En El paso del río, entra a la barca desde el embarcadero. Alma viaja hasta la otra orilla y retoma la carrera al desembarcar.

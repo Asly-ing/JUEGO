@@ -34,16 +34,25 @@ function step(phase) {
   return a.map((v,i)=>v+(b[i]-v)*mix);
 }
 // arm angles are measured from vertically down, relative to the torso.
-function poseAt(pose,phase) {
+function poseAt(pose,phase,state) {
   const swing=Math.cos(phase*Math.PI*2);
   switch (pose) {
+    case 'swing': return {hip:[0,-23],tilt:-.19,head:.19,front:[10,-18,14,-9,.42],back:[-7,-15,-12,-8,.76],arms:[2.8,-.24,-2.76,-.18]};
+    case 'ferry': return {hip:[0,-31],tilt:.05,head:0,front:[8,-16,9,-4,0],back:[-6,-16,-7,-4,0],arms:[.4,-.75,-.5,-.7]};
     case 'slide': return {hip:[-3,-8],tilt:-1.23,head:.47,front:[11,-9,24,-4,0],back:[3,-14,-8,-4,0],arms:[.4,-.75,-.68,-.54]};
-    case 'land': return {hip:[-2,-21],tilt:.55,head:-.35,front:[13,-17,8,-4,0],back:[-4,-13,-13,-4,0],arms:[.8,-.3,-1.03,-.34]};
-    case 'jump': return {hip:[0,-26],tilt:.23,head:-.22,front:[15,-27,19,-16,-.24],back:[-6,-14,-20,-22,1.12],arms:[1.25,-.24,-1.16,-.65]};
+    case 'land': {const squash=Math.min(1,(state.land??.1)/.11);return {hip:[-2,-27+squash*8],tilt:.28+squash*.3,head:-.35,front:[13,-17,8,-4,0],back:[-4,-13,-13,-4,0],arms:[.8,-.3,-1.03,-.34]};}
+    case 'jump': {
+      const rise=Math.max(0,Math.min(1,-(state.vy??-250)/500));
+      const gather=Math.max(0,1-(state.airTime??1)/.065);
+      return {hip:[0,-26+7*gather],tilt:.15+.2*rise,head:-.22,front:[14,-21-7*rise,19,-8-10*rise,-.24],back:[-6,-14,-18,-18-4*rise,1.12],arms:[.8+.55*rise,-.24,-1.16,-.65]};}
     case 'bounce': return {hip:[2,-31],tilt:-.16,head:.08,front:[14,-30,12,-18,.48],back:[-8,-21,-14,-12,.67],arms:[2.48,-.12,-1.99,-.23]};
-    case 'stumble': return {hip:[-2,-24],tilt:.73,head:-.37,front:[9,-17,17,-5,.12],back:[-7,-18,-18,-19,1],arms:[-1.68,-.45,-1.44,-.7]};
+    case 'stumble': {const jolt=Math.sin((state.stun??.65)*17);return {hip:[-2,-24+jolt],tilt:.61+jolt*.14,head:-.37-jolt*.1,front:[9,-17,17,-5,.12],back:[-7,-18,-18,-19,1],arms:[-1.68+jolt*.24,-.45,-1.44,-.7]};}
+    case 'gate': {
+      const pull=Math.sin(Math.PI*Math.min(1,(state.gateAge??.15)/.43));
+      return {hip:[-2,-26],tilt:.19-.48*pull,head:-.09,front:[10,-16,19,-4,0],back:[-4,-14,-9,-4,0],
+        arms:[-.77+pull*.95,-1.03,-1.49+pull*2.18,-.26-pull*.72]};}
     default: return {hip:[0,-27.5+1.3*Math.cos(phase*Math.PI*4)],tilt:.18+.035*swing,head:-.13,
-      front:step(phase),back:step((phase+.5)%1),arms:[-.22+.95*swing,-.97,-.22-.95*swing,-1.08]};
+      front:step(phase),back:step((phase+.5)%1),arms:[-.22-.95*swing,-.97,-.22+.95*swing,-1.08]};
   }
 }
 function boot(c,far) {
@@ -84,7 +93,7 @@ function braid(c,breeze) {
     draw(c,'M-21 2 L-18 4 -20 7 -23 5Z','#e69642',ink,.85);
   });
 }
-function face(c,pose,angle,breeze) {
+function face(c,pose,angle,breeze,hatTilt) {
   at(c,1,-20,angle,()=>{
     braid(c,breeze+(pose==='slide'?.85:0));
     draw(c,'M-4 -3 L3 -3 3 3 0 6 -6 4 -4 1Z','#ba6848');
@@ -103,6 +112,7 @@ function face(c,pose,angle,breeze) {
     else if (delighted) draw(c,'M5 -2 Q9 -1 12 -3 Q10 3 7 1Z','#943e40',ink,.9);
     else draw(c,'M6 -1 Q9 0 11 -2',null,'#7e3f39',1.1);
     // Broad swept-up brim and handwoven chevrons remain legible at gameplay scale.
+    c.save();c.translate(0,-13);c.rotate(hatTilt);c.translate(0,13);
     draw(c,'M-12 -14 L-10 -23 Q-9 -27 -5 -25 L0 -24 Q4 -28 7 -25 L12 -17Z','#ecaf54');
     draw(c,'M-9 -22 Q-7 -25 -5 -23 L0 -22 5 -25 7 -23 1 -20Z','#ffd986',null);
     draw(c,'M-11 -18 Q0 -16 10 -21 L12 -17 Q1 -12 -12 -14Z','#955337');
@@ -110,6 +120,7 @@ function face(c,pose,angle,breeze) {
     draw(c,'M-18 -13 Q-19 -15 -17 -16 Q-13 -17 -9 -15 Q2 -12 16 -20 Q21 -24 23 -21 Q22 -16 14 -13 Q4 -8 -7 -9 Q-15 -9 -18 -13Z','#efb75d',ink,1.5);
     draw(c,'M-16 -13 Q-1 -10 10 -15 L20 -20 Q16 -14 7 -12 Q-6 -7 -16 -13Z','#b57640',null);
     draw(c,'M-15 -14 Q1 -11 15 -18',null,'#ffe2a0',1.25);
+    c.restore();
   });
 }
 function scarf(c,t,speed,wind,pose,reduced) {
@@ -126,10 +137,20 @@ function scarf(c,t,speed,wind,pose,reduced) {
 export function drawAlma(c,x,y,state={},time=0) {
   const pose=state.pose||'run',speed=Math.abs(state.speed??190);
   const rate=state.reduced?1.08:Math.min(2.7,1.45+speed*.0028);
-  const phase=((time*rate)%1+1)%1,body=poseAt(pose,phase);
+  const gait=state.travelled==null?time*rate:state.travelled/(state.running?104:96);
+  const phase=((gait%1)+1)%1,body=poseAt(pose,phase,state);
+  const secondary=state.reduced?0:Math.sin(phase*Math.PI*2-.88);
+  if(state.boost && pose==='run')body.tilt+=.20;
   const [hx,hy]=body.hip, [farArm,farElbow,nearArm,nearElbow]=body.arms;
   c.save();c.translate(x,y);c.lineJoin='round';c.lineCap='round';
   if (pose==='slide') c.scale(1,.83);
+  if (pose==='land'&&!state.reduced){
+    const compress=Math.min(1,(state.land??.11)/.11);
+    c.scale(1+.065*compress,1-.065*compress);
+  } else if(pose==='jump'&&!state.reduced && (state.airTime??1)<.13){
+    const lift=Math.sin(Math.min(1,state.airTime/.13)*Math.PI);
+    c.scale(1-.045*lift,1+.06*lift);
+  }
   leg(c,[hx-2,hy],body.back,true);
   leg(c,[hx+1,hy],body.front,false);
   at(c,hx,hy,body.tilt,()=>{
@@ -138,10 +159,14 @@ export function drawAlma(c,x,y,state={},time=0) {
     draw(c,'M-7 -18 Q-2 -18 1 -15 L-2 -8 -1 -2 -6 0 -7 -6Z','#d4ae87',null);
     draw(c,'M-7 -18 L-3 -22 3 -22 8 -18 6 -15 1 -17 -3 -15Z','#659e95',ink,1);
     draw(c,'M3 -15 L3 -9 2 -5 M6 -7 L3 -5',null,'#bb9673',1);
+    at(c,-5,-3,secondary*.09,()=>{
+      draw(c,'M2 -3 Q-1 0 -6 -2 L-9 1 Q-5 3 -1 2 L2 1Z','#d7b88f',ink,.95);
+    });
     draw(c,'M-7 -1 L6 -3 7 1 -6 4 -8 2Z','#855035');
     draw(c,'M1 -1 L5 -2 6 1 2 2Z','#f5c45d',ink,.85);
     scarf(c,time,speed,state.wind||0,pose,state.reduced);
-    face(c,pose,body.head,Math.sin(time*(state.reduced?3:7))*.13);
+    const hatTilt=secondary*.035+(pose==='stumble'?.14:pose==='bounce'?-.10:0);
+    face(c,pose,body.head,secondary*.18,hatTilt);
     draw(c,'M-6 -20 L-3 -22 Q0 -17 6 -19 L6 -16 3 -12 0 -16 -4 -16Z','#ffcc37',ink,1.15);
     arm(c,-4,-16,nearArm,nearElbow,false);
   });

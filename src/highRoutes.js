@@ -1,5 +1,5 @@
 // Coordenadas de entrada de los atajos. La vía baja sigue el recorrido de cada etapa.
-const entrances=[[2010],[5100],[1500,4750],[7400],[4450],[7940],[5350],[5510]];
+const entrances=[[],[],[1500,4750],[],[],[],[],[]];
 export const highTypes=new Set(['awning','balcony','rooftop','wagonTop']);
 export function addHighRoutes(objects,level){
  for(const start of entrances[level]){

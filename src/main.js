@@ -25,7 +25,7 @@ function btn(id,label,gold=false){return '<button data-cmd="'+id+'" class="'+(go
 function title(s,k='La creciente'){return '<small class="panel-kicker">'+k+'</small><h2 id="dialogTitle">'+s+'</h2>';}
 function actions(...buttons){return '<div class="actions">'+buttons.join('')+'</div>';}
 function prefs(){persist(save);music.configure(save);$('sound').textContent=save.mute?'♩̸':'♫';$('sound').setAttribute('aria-label',save.mute?'Activar sonido':'Silenciar sonido');dirty=true;}
-function pause(){if(run.status!=='playing')return;if(panel==='pause'){close();return;}show('pause',title('Carrera en pausa',levels[run.id].name)+actions(btn('resume','Seguir corriendo',true),btn('map','Mapa'),btn('settings','Ajustes')));}
+function pause(){if(run.status!=='playing')return;if(panel==='pause'){close();return;}show('pause',title('Carrera en pausa',levels[run.id].name)+actions(btn('resume','Seguir corriendo',true),btn('map','Mapa'),btn('players','Récords'),btn('settings','Ajustes')));}
 function escaped(name){return name.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
 function ranking(key){
  const rows=save.profiles.filter(p=>Number.isFinite(p.records[key])).sort((a,b)=>a.records[key]-b.records[key]);
@@ -56,6 +56,7 @@ function routeMap(){
 }
 function map(){show('map',title('De la finca a tierra alta','MAPA DE CAMPAÑA')+routeMap()+'<div class="route">'+levels.map((l,i)=>'<button data-cmd="stage'+i+'" '+(i>save.unlocked?'disabled':'')+'><img alt="" src="/art/'+art[i]+'.webp"><span><b>'+String(i+1).padStart(2,'0')+'</b> '+l.name+'</span></button>').join('')+'</div>'+actions(...(save.complete?[btn('trial','Contrarreloj completa'),btn('practice','Práctica')]:[]),btn('resume','Volver',true)));}
 function start(id=0,gap=undefined,x=0,diff=save.difficulty,intro=true){close();run=createRun(id,diff,gap,x);carry=0;ready=false;$('welcome').hidden=true;dirty=true;displayCue='';music.unlock();
+ $('shell').classList.add('in-level');
  // La viñeta y la carrera comparten las mismas dos pinturas.
  void loadPaintings(id).catch(()=>{ /* El paisaje vectorial sigue disponible. */ });
  if(intro&&mode!=='practice'){
@@ -86,11 +87,12 @@ function command(cmd){music.unlock();
  if(cmd.startsWith('stage')){mode='campaign';start(+cmd.slice(5));return;}
  if(cmd==='trial'){total=0;mode='trial';start();return;}
  if(cmd==='train'){mode='practice';start(+$('pickLevel').value,undefined,+$('pickPoint').value);return;}
- ({settings,map,practice,choose})[cmd]?.();
+ ({settings,map,practice,choose,players})[cmd]?.();
 }
 $('dialog').onclick=e=>{const b=e.target.closest('button');if(b)command(b.dataset.cmd);};
 $('dialog').oninput=e=>{const {id,value,checked}=e.target;if(id==='difficulty')save.difficulty=value;else if(id==='volume')save.volume=+value;else if(['reduced','mute'].includes(id))save[id]=checked;else return;prefs();};
 $('players').onclick=players;$('map').onclick=map;$('settings').onclick=settings;$('pause').onclick=pause;$('sound').onclick=()=>{music.unlock();save.mute=!save.mute;prefs();};
+$('levelPause').onclick=pause;
 function begin(){if(ready)start(run.id);}
 $('start').onclick=begin;
 function down(act,source){music.unlock();if(panel)return;if(ready){begin();if(panel)return;}if(held.has(source))return;held.add(source);edges[act]=true;}
@@ -108,7 +110,7 @@ for(const b of document.querySelectorAll('[data-act]')){
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=e=>{const s='p'+e.pointerId;held.delete(s);pointers.delete(s);};
 }
 function isHeld(act){for(const code of held)if((keyActs[code]||pointers.get(code))===act)return true;return false;}
-window.addEventListener('blur',()=>{clear();if(!ready&&!panel&&run.status==='playing')pause();});
+window.addEventListener('blur',clear);
 function hud(){
  const l=levels[run.id],p=run.p,d=p.x-run.b.x;
  $('num').textContent='ETAPA '+String(l.id+1).padStart(2,'0')+' / 08  ·  '+l.light.toUpperCase();
@@ -117,7 +119,7 @@ function hud(){
  const best=save.records[run.difficulty+'-'+run.id];$('targetTime').textContent=best?'Tu récord · '+format(best):'Primera marca en juego';
  $('timer').textContent=format(run.elapsed);$('progress').value=Math.min(LENGTH,p.x);
  $('gap').textContent=run.finalClosed?'Lucero a salvo':run.b.warning?run.b.warning:d<90?'¡'+chapters[run.id][0]+' cerca!':chapters[run.id][0]+' · '+Math.round(Math.max(0,d)/10)+' m';
- $('gap').classList.toggle('danger',d<90);$('boost').textContent=p.running?'→ Corriendo':p.charge>=.999?'ϟ Impulso listo':'ϟ '+Math.floor(p.charge*100)+' %';
+ $('gap').classList.toggle('danger',d<90);$('boost').textContent=p.charge>=.999?'ϟ Impulso listo':'ϟ Impulso · '+Math.floor(p.charge*100)+' %';
  const cue=ready?null:hint(run);const text=cue?.join('|')||'';$('cue').hidden=!cue||!!panel;
  if(text!==displayCue){displayCue=text;$('cue').innerHTML=cue?(cue[0]?'<b>'+cue[0]+'</b> ':'')+cue[1]:'';}
 }
@@ -138,7 +140,7 @@ class Chase extends Phaser.Scene{
      if(frame.beat!==lastBeat){$('speech').textContent=chapters[run.id][2+frame.beat];lastBeat=frame.beat;}
      return;
    }
-   if(!ready&&!panel){
+   if(!ready&&!panel&&!document.hidden){
      carry+=Math.min(delta/1000,.12);
      while(carry>=1/60&&!panel){carry-=1/60;step(run,{press:edges.jump,boost:edges.boost,gate:edges.gate,run:isHeld('run'),jump:isHeld('jump'),down:isHeld('down'),reduced:save.reduced});
        edges={};for(const name of run.events)music.effect(name);if(run.status!=='playing')finish();}
